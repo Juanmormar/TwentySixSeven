@@ -33,7 +33,7 @@ html{background:var(--night)}
 body{color:var(--cream);font:17px/1.5 var(--text);min-height:100vh}
 /* El mismo ambiente del flyer en toda la página; la foto se funde con él por los bordes */
 body::before{content:"";position:fixed;z-index:-1;top:0;left:0;width:100%;height:100vh;height:100lvh;background:url(ambiente.webp) center/cover}
-main{max-width:560px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"count" "poster" "form" "list"}
+main{max-width:560px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"count" "poster" "form" "list" "carta"}
 
 .count{grid-area:count;display:flex;align-items:baseline;justify-content:center;gap:.22em;padding:14px 16px 10px;
   font:400 clamp(40px,12vw,58px)/1.1 var(--big)}
@@ -64,7 +64,7 @@ button{font:inherit;cursor:pointer;color:inherit;background:none;border:0}
 :focus-visible{outline:3px solid var(--cream);outline-offset:2px}
 .msg{min-height:1.5em;margin-top:10px;color:var(--soft)}
 
-.list{grid-area:list;padding:20px 20px 60px}
+.list{grid-area:list;padding:20px 20px 44px}
 h2{font:400 30px/1.15 var(--big);margin-bottom:6px}
 ol{list-style:none;padding:0;counter-reset:n}
 li{counter-increment:n;display:flex;align-items:center;gap:14px;min-height:52px;border-bottom:1px solid var(--line)}
@@ -73,10 +73,24 @@ li span{flex:1;min-width:0;overflow-wrap:anywhere;padding:8px 0}
 .link{color:var(--gold);text-decoration:underline;text-underline-offset:4px;padding:10px 0 10px 10px;min-height:44px}
 .empty{color:var(--soft)}
 
+.carta{grid-area:carta;align-self:start;margin:0 14px 60px;padding:34px 24px 32px;background:#f8ecd6;color:#2a130b;border-radius:3px;
+  box-shadow:0 0 0 1px #c98d35,0 18px 50px #000a;outline:1px solid #c98d35;outline-offset:-10px}
+.carta p,.carta ul{margin-bottom:1.1em}
+.carta .abre{font:400 25px/1.3 var(--big)}
+.carta h2{font-size:26px;margin:1.3em 0 .6em}
+.carta ul{list-style:none;padding:0}
+.carta .datos li{display:flex;min-height:0;gap:.6em;border:0;align-items:baseline;margin-bottom:.5em}
+.carta li::before{content:none}
+.carta .datos li span{padding:0}
+.carta .normas li{display:block;min-height:0;border:0;border-top:1px solid #d9b987;padding:.8em 0}
+.carta .firma{margin:1.6em 0 0;text-align:right}
+.carta .firma b{display:block;font:400 28px/1.3 var(--big)}
+
 @media (min-width:900px){
-  main{max-width:1180px;min-height:100vh;grid-template-columns:minmax(0,auto) minmax(380px,1fr);grid-template-rows:auto auto 1fr;
-    grid-template-areas:"poster count" "poster form" "poster list";column-gap:56px}
-  .poster{height:100vh;position:sticky;top:0}
+  .carta{margin:0 20px 60px;padding:44px 40px 40px}
+  main{max-width:1180px;min-height:100vh;grid-template-columns:minmax(0,auto) minmax(380px,1fr);grid-template-rows:auto auto auto 1fr;
+    grid-template-areas:"poster count" "poster form" "poster list" "poster carta";column-gap:56px}
+  .poster{height:min(100vh,920px,(100vw - 456px)*1.333);position:sticky;top:0}
   .poster .fondo{-webkit-mask-image:linear-gradient(90deg,transparent,#000 13%,#000 87%,transparent),linear-gradient(transparent,#000 3%,#000 95.5%,transparent);-webkit-mask-composite:source-in;
     mask-image:linear-gradient(90deg,transparent,#000 13%,#000 87%,transparent),linear-gradient(transparent,#000 3%,#000 95.5%,transparent);mask-composite:intersect}
   .count{justify-content:flex-start;padding:56px 20px 20px;font-size:68px}
@@ -114,6 +128,25 @@ li span{flex:1;min-width:0;overflow-wrap:anywhere;padding:8px 0}
     <button class="link" id="retry" hidden>Reintentar</button>
     <ol id="lista"></ol>
   </section>
+
+  <article class="carta">
+    <p class="abre">Damas y caballeros, queda oficialmente abierta la convocatoria para la primera gran fiesta de 2027.</p>
+    <ul class="datos">
+      <li><i aria-hidden="true">📍</i><span>Pío XII, 3 · Casa de Tomás</span></li>
+      <li><i aria-hidden="true">🕐</i><span>A partir de las 00:45</span></li>
+      <li><i aria-hidden="true">🤵</i><span>Dress code — Elegantes, pero sin etiqueta obligatoria. Desde una buena camisa hasta un esmoquin. Que se note que es Nochevieja.</span></li>
+    </ul>
+    <p>Habrá música, picoteo, cotillón para todos, bastante alcohol y alguna que otra sorpresita.</p>
+    <p>El anfitrión se encargará de buena parte de la bebida, pero se recomienda venir con refuerzos para garantizar la continuidad del servicio durante toda la madrugada.</p>
+    <h2>📋 Condiciones de admisión</h2>
+    <ul class="normas">
+      <li>Si queréis traer a algún acompañante, avisadme antes para poder controlar el aforo y organizarlo todo bien.</li>
+      <li>Recordad que, aunque por unas horas se convierta en una discoteca, sigue siendo mi casa. Os pido que cuidemos entre todos el espacio y respetemos a los vecinos. Me gustaría seguir viviendo aquí en 2027.</li>
+      <li>Se ruega confirmar asistencia lo antes posible.</li>
+    </ul>
+    <p>Dicho esto, venid con ganas de bailar, brindar y empezar el año por todo lo alto.</p>
+    <p class="firma">Atentamente,<b>La dirección. 🎩🍾</b></p>
+  </article>
 </main>
 
 <script>
