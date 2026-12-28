@@ -53,16 +53,17 @@ main{max-width:560px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr
 form,.list{text-shadow:0 0 6px #0b0403,0 1px 12px #0b0403}
 .go{text-shadow:none}
 form{grid-area:form;padding:22px 20px 0}
-label{display:block;font:400 30px/1.15 var(--big);margin-bottom:12px}
-.row{display:flex;gap:10px}
-input{flex:1;min-width:0;height:54px;padding:0 16px;font:18px var(--text);color:var(--cream);background:var(--brown);border:1px solid var(--line);border-radius:6px}
+label{display:block;margin:16px 0 6px}
+input{display:block;width:100%;height:54px;padding:0 16px;font:18px var(--text);color:var(--cream);background:var(--brown);border:1px solid var(--line);border-radius:6px}
 input::placeholder{color:var(--soft)}
 button{font:inherit;cursor:pointer;color:inherit;background:none;border:0}
-.go{height:54px;padding:0 20px;border-radius:6px;background:var(--gold);color:#241003;font-size:18px}
+.go{width:100%;margin-top:20px;height:54px;padding:0 20px;border-radius:6px;background:var(--gold);color:#241003;font-size:18px}
 .go:hover{background:#ffcb69}
 .go:disabled{opacity:.6;cursor:default}
 :focus-visible{outline:3px solid var(--cream);outline-offset:2px}
 .msg{min-height:1.5em;margin-top:10px;color:var(--soft)}
+.aviso{margin-top:8px;padding:16px 18px;background:var(--brown);border:1px solid var(--line);border-radius:6px}
+.aviso a{color:var(--gold);white-space:nowrap;text-underline-offset:4px}
 
 .list{grid-area:list;padding:20px 20px 44px}
 h2{font:400 30px/1.15 var(--big);margin-bottom:6px}
@@ -70,6 +71,7 @@ ol{list-style:none;padding:0;counter-reset:n}
 li{counter-increment:n;display:flex;align-items:center;gap:14px;min-height:52px;border-bottom:1px solid var(--line)}
 li::before{content:counter(n);width:1.6em;color:var(--gold);font:24px/1 var(--big)}
 li span{flex:1;min-width:0;overflow-wrap:anywhere;padding:8px 0}
+li small{display:block;font-size:15px;color:var(--soft)}
 .link{color:var(--gold);text-decoration:underline;text-underline-offset:4px;padding:10px 0 10px 10px;min-height:44px}
 .empty{color:var(--soft)}
 
@@ -114,12 +116,18 @@ li span{flex:1;min-width:0;overflow-wrap:anywhere;padding:8px 0}
   </div>
 
   <form id="form">
-    <label for="nombre">¿Quién viene?</label>
-    <div class="row">
-      <input id="nombre" maxlength="40" autocomplete="name" placeholder="Nombre">
-      <button class="go" id="enviar">Apuntar</button>
+    <h2>¿Quién viene?</h2>
+    <label for="nombre">Nombre</label>
+    <input id="nombre" maxlength="40" autocomplete="name">
+    <div id="extra" hidden>
+      <label for="de">¿De parte de quién vienes?</label>
+      <input id="de" maxlength="40" autocomplete="off">
+      <label for="bebida">¿Qué alcohol vas a beber?</label>
+      <input id="bebida" maxlength="40" autocomplete="off">
     </div>
+    <button class="go" id="enviar">Apuntarme</button>
     <p class="msg" id="msg" role="status"></p>
+    <p class="aviso">🏠 Como celebramos la fiesta en casa, el aforo es limitado. Cada persona debe apuntarse individualmente y, antes de compartir el enlace con alguien, consúltamelo porfa <a href="https://wa.me/34679130316">679130316</a>. ¡Vamos a empezar el año por todo lo alto! 🥂</p>
   </form>
 
   <section class="list">
@@ -208,6 +216,8 @@ async function load() {
 $('retry').onclick = load;
 
 function render(gente) {
+  // Los dos campos nuevos aparecen solos cuando Supabase ya los admite (supabase.sql ejecutado)
+  $('extra').hidden = gente.length > 0 && !('de_parte' in gente[0]);
   const n = String(gente.length), num = $('num');
   if (num.textContent !== n) {
     num.textContent = n; num.classList.remove('pop'); void num.offsetWidth; if (!calma) num.classList.add('pop');
@@ -218,6 +228,8 @@ function render(gente) {
   $('lista').replaceChildren(...gente.map(g => {
     const li = document.createElement('li'), s = document.createElement('span');
     s.textContent = g.nombre; li.append(s);
+    const datos = [g.de_parte && `De parte de ${g.de_parte}`, g.bebida && `Bebe ${g.bebida}`].filter(Boolean).join(' · ');
+    if (datos) { const d = document.createElement('small'); d.textContent = datos; s.append(d); }
     if (g.mio) {
       const b = document.createElement('button');
       b.className = 'link'; b.textContent = 'Borrar'; b.setAttribute('aria-label', `Borrar a ${g.nombre}`);
@@ -242,10 +254,13 @@ $('form').onsubmit = async e => {
   e.preventDefault();
   const nombre = $('nombre').value.trim();
   if (!nombre) { $('msg').textContent = 'Escribe un nombre.'; $('nombre').focus(); return; }
+  const extra = !$('extra').hidden, de = $('de').value.trim(), bebida = $('bebida').value.trim();
+  if (extra && !de) { $('msg').textContent = 'Di de parte de quién vienes.'; $('de').focus(); return; }
+  if (extra && !bebida) { $('msg').textContent = 'Di qué vas a beber.'; $('bebida').focus(); return; }
   $('enviar').disabled = true; $('msg').textContent = 'Apuntando…';
   try {
-    await rpc('tsix_add', { p_nombre: nombre });
-    $('nombre').value = '';
+    await rpc('tsix_add', extra ? { p_nombre: nombre, p_de_parte: de, p_bebida: bebida } : { p_nombre: nombre });
+    $('form').reset();
     $('msg').textContent = `${nombre} está en la lista. Nos vemos a las 00:45.`;
     confeti();
     await load();
